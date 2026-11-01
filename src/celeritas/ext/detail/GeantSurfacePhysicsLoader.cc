@@ -186,6 +186,14 @@ inp::ReflectionForm load_unified_refl_form(
     {
         auto& grid = refl_form.reflection_grids[mode];
         helper.get_property(grid, labels[mode]);
+        if (!helper.get_property(grid, labels[mode]))
+        {
+            // Geant4 defaults each absent UNIFIED reflection probability to zero.
+            grid = inp::Grid::from_constant(0);
+            CELER_LOG(info)
+                << "Optical surface " << helper << ": " << labels[mode]
+                << " is absent; using Geant4's default value of zero";
+        }
         CELER_VALIDATE(is_probability(grid),
                        << "parameter '" << to_cstring(mode)
                        << "' is not within [0, 1] range");
